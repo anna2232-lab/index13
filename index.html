@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Магазин — Ua.3d-print</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#34364d;--bg2:#2a2c40;--surface:#fff;--navy:#1a2a4a;
+  --accent:#e07b2a;--accent2:#f0a050;--text:#1a1a2e;--muted:#6b7280;
+  --border:#e2e8f0;--radius:16px;
+  --font-head:'Unbounded',sans-serif;--font-body:'Manrope',sans-serif;
+}
+body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-height:100vh;padding:2rem 1.5rem 4rem;overflow-x:hidden}
+
+/* HEADER */
+.shop-header{position:relative;z-index:10;display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem;flex-wrap:wrap;gap:12px;animation:slideDown .6s ease}
+@keyframes slideDown{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:none}}
+.logo-wrap{display:flex;align-items:center;gap:12px}
+.logo-icon{width:46px;height:46px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 4px 16px rgba(224,123,42,.45);animation:pulse 3s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 4px 16px rgba(224,123,42,.4)}50%{box-shadow:0 4px 28px rgba(224,123,42,.75)}}
+.shop-title{font-family:var(--font-head);font-size:16px;font-weight:700;color:#fff;letter-spacing:-.3px;line-height:1.3}
+.shop-title span{color:rgba(255,255,255,.5);font-size:11px;display:block;font-weight:400;margin-top:1px}
+.header-right{display:flex;align-items:center;gap:10px}
+.theme-btn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:50%;width:40px;height:40px;cursor:pointer;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;transition:all .2s}
+.theme-btn:hover{background:rgba(255,255,255,.2)}
+.cart-toggle{background:rgba(255,255,255,.1);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.2);border-radius:50px;padding:10px 22px 10px 16px;cursor:pointer;font-family:var(--font-body);font-size:14px;font-weight:700;color:#fff;display:none;align-items:center;gap:8px;transition:all .3s}
+.cart-toggle:hover{background:rgba(255,255,255,.2);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.cart-toggle svg{width:18px;height:18px}
+@keyframes cartAppear{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
+.badge{background:var(--accent);color:#fff;border-radius:50%;width:22px;height:22px;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.badge.zero{display:none}
+.badge.pop{animation:pop .3s ease}
+@keyframes pop{0%,100%{transform:scale(1)}50%{transform:scale(1.5)}}
+
+/* CONTROLS */
+.controls{position:relative;z-index:10;display:flex;flex-direction:column;gap:14px;margin-bottom:1.5rem;animation:fadeUp .6s ease .1s both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.top-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.search-wrap{position:relative;flex:1;min-width:200px;max-width:340px}
+.search-input{width:100%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:50px;padding:11px 18px 11px 42px;font-family:var(--font-body);font-size:14px;color:#fff;outline:none;transition:all .3s}
+.search-input::placeholder{color:rgba(255,255,255,.4)}
+.search-input:focus{background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.35)}
+.search-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:rgba(255,255,255,.4);width:16px;height:16px}
+.sort-select{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:50px;padding:11px 18px;font-family:var(--font-body);font-size:13px;color:#fff;outline:none;cursor:pointer;transition:all .2s}
+.sort-select option{background:#34364d;color:#fff}
+.filter-bar{display:flex;gap:8px;flex-wrap:wrap}
+.filter-btn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:50px;padding:7px 18px;font-family:var(--font-body);font-size:13px;font-weight:600;color:rgba(255,255,255,.6);cursor:pointer;transition:all .25s}
+.filter-btn:hover{background:rgba(255,255,255,.15);color:#fff}
+.filter-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 4px 16px rgba(224,123,42,.4)}
+
+/* STATS */
+.stats-bar{position:relative;z-index:10;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.5rem;animation:fadeUp .6s ease .15s both}
+.stat-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:12px 16px;backdrop-filter:blur(8px);transition:all .2s;cursor:default}
+.stat-card:hover{background:rgba(255,255,255,.1);transform:translateY(-2px)}
+.stat-num{font-family:var(--font-head);font-size:18px;font-weight:700;color:#fff}
+.stat-label{font-size:10px;color:rgba(255,255,255,.45);margin-top:2px}
+
+/* GRID */
+.grid{position:relative;z-index:10;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:18px;margin-bottom:2rem}
+.card{background:rgba(255,255,255,.96);border:1px solid rgba(255,255,255,.2);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;cursor:pointer;transition:transform .3s cubic-bezier(.34,1.56,.64,1),box-shadow .3s;animation:cardIn .5s ease both}
+@keyframes cardIn{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
+.card:hover{transform:translateY(-8px) scale(1.02);box-shadow:0 20px 40px rgba(0,0,0,.25)}
+.card[data-hidden="true"]{display:none}
+.card-img{height:140px;background:linear-gradient(135deg,#1a2a4a 0%,#2d4070 100%);display:flex;align-items:center;justify-content:center;font-size:54px;position:relative;overflow:hidden}
+.card-img::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.08),transparent 60%)}
+.card-img-emoji{transition:transform .3s;display:block;position:relative;z-index:1}
+.card:hover .card-img-emoji{transform:scale(1.15) rotate(-5deg)}
+.card-cat{position:absolute;top:10px;left:10px;z-index:2;background:rgba(255,255,255,.15);backdrop-filter:blur(8px);color:#fff;font-size:9px;font-weight:700;padding:3px 9px;border-radius:50px;letter-spacing:.8px;text-transform:uppercase}
+
+.card-body{padding:1rem;display:flex;flex-direction:column;gap:5px;flex:1}
+.card-name{font-size:14px;font-weight:700;color:var(--text);line-height:1.3}
+.card-desc{font-size:12px;color:var(--muted);line-height:1.5;flex:1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card-colors{display:flex;gap:4px;margin-top:3px}
+.card-color-dot{width:10px;height:10px;border-radius:50%;border:1.5px solid rgba(0,0,0,.1)}
+.card-meta{display:flex;align-items:center;justify-content:space-between;margin-top:4px}
+.card-views{font-size:10px;color:var(--muted);display:flex;align-items:center;gap:3px}
+.card-views svg{width:11px;height:11px}
+.card-rating{font-size:11px;color:#ca8a04;font-weight:700}
+.card-footer{display:flex;align-items:center;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px solid var(--border)}
+.card-price{font-family:var(--font-head);font-size:16px;font-weight:700;color:var(--navy)}
+.card-actions{display:flex;gap:6px}
+.wish-btn{background:transparent;border:1.5px solid var(--border);border-radius:9px;width:34px;height:34px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;font-size:14px;color:var(--muted)}
+.wish-btn:hover{border-color:#ef4444;color:#ef4444}
+.wish-btn.active{border-color:#ef4444;color:#ef4444;background:#fef2f2}
+.view-btn{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;border-radius:9px;width:34px;height:34px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .25s;flex-shrink:0;box-shadow:0 3px 10px rgba(224,123,42,.35)}
+.view-btn:hover{transform:scale(1.1);box-shadow:0 5px 18px rgba(224,123,42,.5)}
+.view-btn svg{width:14px;height:14px}
+
+/* WISHLIST PANEL */
+.wishlist-panel{position:relative;z-index:10;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:1rem 1.25rem;margin-bottom:1.5rem;display:none;animation:fadeUp .3s ease}
+.wishlist-panel.show{display:block}
+.wishlist-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.wishlist-head h3{font-family:var(--font-head);font-size:13px;font-weight:700;color:#fff}
+.wishlist-items{display:flex;gap:8px;flex-wrap:wrap}
+.wish-item{background:rgba(255,255,255,.1);border-radius:10px;padding:6px 12px;font-size:12px;font-weight:600;color:#fff;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:6px}
+.wish-item:hover{background:rgba(255,255,255,.18)}
+
+/* PROMO BANNER */
+.promo-banner{position:relative;z-index:10;background:linear-gradient(135deg,rgba(224,123,42,.2),rgba(240,160,80,.1));border:1px solid rgba(224,123,42,.3);border-radius:14px;padding:14px 18px;margin-bottom:1.5rem;display:flex;align-items:center;gap:12px;animation:fadeUp .6s ease .2s both}
+.promo-icon{font-size:28px;flex-shrink:0}
+.promo-text{flex:1}
+.promo-text strong{color:#fff;font-size:14px;font-weight:700;display:block}
+.promo-text span{color:rgba(255,255,255,.6);font-size:12px}
+.promo-input-wrap{display:flex;gap:8px}
+.promo-input{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:8px 14px;font-family:var(--font-body);font-size:13px;color:#fff;outline:none;width:140px}
+.promo-input::placeholder{color:rgba(255,255,255,.4)}
+.promo-btn{background:var(--accent);border:none;border-radius:8px;padding:8px 16px;font-family:var(--font-body);font-size:13px;font-weight:700;color:#fff;cursor:pointer;transition:all .2s;white-space:nowrap}
+.promo-btn:hover{background:var(--accent2)}
+
+/* PRODUCT MODAL */
+.prod-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(6px);z-index:150;align-items:center;justify-content:center;padding:1rem}
+.prod-overlay.open{display:flex}
+.prod-modal{background:var(--surface);border-radius:20px;width:540px;max-width:100%;max-height:92vh;overflow-y:auto;box-shadow:0 32px 80px rgba(0,0,0,.4);animation:modalIn .35s cubic-bezier(.34,1.56,.64,1)}
+@keyframes modalIn{from{opacity:0;transform:scale(.85) translateY(20px)}to{opacity:1;transform:none}}
+.prod-modal-img{height:220px;background:linear-gradient(135deg,#1a2a4a 0%,#2d4070 100%);display:flex;align-items:center;justify-content:center;font-size:88px;border-radius:20px 20px 0 0;position:relative;overflow:hidden}
+.prod-modal-img::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 25% 25%,rgba(255,255,255,.1),transparent 50%)}
+.pm-icon{position:relative;z-index:1;animation:iconFloat 3s ease-in-out infinite}
+@keyframes iconFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.pm-close{position:absolute;top:14px;right:14px;z-index:2;background:rgba(255,255,255,.15);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.2);border-radius:50%;width:36px;height:36px;cursor:pointer;color:#fff;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.pm-close:hover{background:rgba(255,255,255,.3);transform:rotate(90deg)}
+.pm-wish-btn{position:absolute;top:14px;left:14px;z-index:2;background:rgba(255,255,255,.15);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.2);border-radius:50%;width:36px;height:36px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.pm-wish-btn.active{background:rgba(239,68,68,.3);border-color:rgba(239,68,68,.5)}
+.pm-views{position:absolute;bottom:12px;right:14px;z-index:2;background:rgba(0,0,0,.35);border-radius:50px;padding:3px 10px;font-size:11px;color:rgba(255,255,255,.8);font-weight:600;display:flex;align-items:center;gap:4px}
+.prod-modal-body{padding:1.75rem}
+.pm-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:4px}
+.pm-cat{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--accent)}
+.pm-rating-wrap{display:flex;align-items:center;gap:4px}
+.pm-stars{color:#ca8a04;font-size:14px}
+.pm-rating-num{font-size:12px;color:var(--muted);font-weight:600}
+.pm-name{font-family:var(--font-head);font-size:21px;font-weight:700;margin-bottom:4px;line-height:1.3}
+.pm-price-wrap{display:flex;align-items:center;gap:10px;margin-bottom:1rem}
+.pm-price{font-family:var(--font-head);font-size:26px;font-weight:700;color:var(--navy)}
+.pm-discount{background:#fef2f2;color:#ef4444;font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px;display:none}
+.pm-desc{font-size:14px;color:var(--muted);line-height:1.7;margin-bottom:1.25rem;padding-bottom:1.25rem;border-bottom:1px solid var(--border)}
+.pm-section-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:10px}
+.pm-specs{margin-bottom:1.25rem;background:#f8f9fc;border-radius:12px;overflow:hidden}
+.spec-row{display:flex;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--border);font-size:13px;transition:background .15s}
+.spec-row:last-child{border-bottom:none}
+.spec-row:hover{background:#f0f2f8}
+.spec-label{color:var(--muted)}
+.spec-val{font-weight:700;color:var(--text)}
+.pm-colors{margin-bottom:1.25rem}
+.color-swatches{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.swatch{width:34px;height:34px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:all .2s;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.swatch:hover{transform:scale(1.15)}
+.swatch.active{outline:3px solid var(--navy);outline-offset:3px;transform:scale(1.1)}
+.color-label{font-size:13px;color:var(--muted)}
+.color-label strong{color:var(--text)}
+.pm-footer{padding-top:1rem;border-top:1px solid var(--border);display:flex;gap:10px}
+.pm-add-btn{flex:1;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;border-radius:12px;padding:14px;font-family:var(--font-body);font-size:15px;font-weight:700;cursor:pointer;transition:all .25s;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 16px rgba(224,123,42,.4)}
+.pm-add-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(224,123,42,.5)}
+.pm-add-btn.done{background:linear-gradient(135deg,#16a34a,#22c55e);box-shadow:0 4px 16px rgba(22,163,74,.4)}
+.pm-add-btn svg{width:16px;height:16px}
+.pm-tg-btn{background:rgba(0,136,204,.15);border:1.5px solid rgba(0,136,204,.3);border-radius:12px;padding:14px;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0;width:50px}
+.pm-tg-btn:hover{background:rgba(0,136,204,.25);transform:translateY(-2px)}
+
+/* REVIEWS */
+.pm-reviews{margin-top:1.25rem;padding-top:1.25rem;border-top:1px solid var(--border)}
+.review-item{background:#f8f9fc;border-radius:10px;padding:12px;margin-bottom:8px}
+.review-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px}
+.review-name{font-size:13px;font-weight:700}
+.review-stars{color:#ca8a04;font-size:12px}
+.review-text{font-size:12px;color:var(--muted);line-height:1.5}
+
+/* CART */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);backdrop-filter:blur(3px);z-index:100}
+.overlay.open{display:block}
+.drawer{position:fixed;top:0;right:-440px;width:400px;max-width:100vw;height:100vh;background:var(--surface);z-index:101;display:flex;flex-direction:column;transition:right .35s cubic-bezier(.4,0,.2,1);box-shadow:-12px 0 48px rgba(0,0,0,.2)}
+.drawer.open{right:0}
+.drawer-head{background:linear-gradient(135deg,var(--navy),#2d4070);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:1.25rem 1.5rem}
+.drawer-head h2{font-family:var(--font-head);font-size:15px;font-weight:700}
+.close-btn{background:rgba(255,255,255,.15);border:none;border-radius:50%;width:36px;height:36px;cursor:pointer;color:#fff;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.close-btn:hover{background:rgba(255,255,255,.25);transform:rotate(90deg)}
+.close-btn svg{width:16px;height:16px}
+.cart-items{flex:1;overflow-y:auto;padding:1rem 1.25rem}
+.empty{text-align:center;color:var(--muted);font-size:14px;margin-top:3rem}
+.empty-icon{font-size:56px;display:block;margin-bottom:.75rem}
+.cart-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);animation:slideIn .25s ease}
+@keyframes slideIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+.ci-icon{font-size:28px;width:50px;height:50px;background:#f4f6fa;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ci-info{flex:1;min-width:0}
+.ci-name{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ci-sub{font-size:11px;color:var(--muted);margin-top:1px}
+.ci-price{font-size:13px;font-weight:700;color:var(--navy);margin-top:2px}
+.qty-ctrl{display:flex;align-items:center;gap:6px}
+.qty-btn{width:28px;height:28px;border-radius:8px;background:#f4f6fa;border:1.5px solid var(--border);cursor:pointer;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;color:var(--text);transition:all .15s}
+.qty-btn:hover{background:var(--navy);color:#fff;border-color:var(--navy)}
+.qty-num{font-size:14px;font-weight:700;min-width:20px;text-align:center}
+.del-btn{background:none;border:none;cursor:pointer;color:var(--muted);padding:6px;border-radius:8px;display:flex;align-items:center;transition:all .15s}
+.del-btn:hover{color:#ef4444;background:#fef2f2}
+.del-btn svg{width:15px;height:15px}
+.promo-applied{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:8px 14px;margin:8px 0;font-size:13px;font-weight:600;color:#16a34a;display:none}
+.promo-applied.show{display:block}
+.drawer-foot{padding:1.25rem 1.5rem;border-top:1.5px solid var(--border);background:#fafbfd}
+.total-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem}
+.total-label{font-size:13px;color:var(--muted);font-weight:600}
+.total-amt{font-family:var(--font-head);font-size:24px;font-weight:700;color:var(--navy)}
+.discount-row{display:flex;justify-content:space-between;font-size:13px;margin-bottom:.75rem;color:#16a34a;font-weight:600;display:none}
+.discount-row.show{display:flex}
+.checkout-btn{width:100%;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;border-radius:12px;padding:15px;font-family:var(--font-body);font-size:15px;font-weight:700;cursor:pointer;transition:all .25s;box-shadow:0 4px 16px rgba(224,123,42,.4)}
+.checkout-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(224,123,42,.5)}
+
+/* ORDER MODAL */
+.modal-wrap{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);z-index:200;align-items:center;justify-content:center;padding:1rem}
+.modal-wrap.open{display:flex}
+.modal{background:var(--surface);border-radius:20px;padding:2rem;width:420px;max-width:94vw;max-height:92vh;overflow-y:auto;box-shadow:0 32px 80px rgba(0,0,0,.3);animation:modalIn .35s cubic-bezier(.34,1.56,.64,1)}
+.modal h3{font-family:var(--font-head);font-size:16px;font-weight:700;margin-bottom:1.5rem;display:flex;align-items:center;gap:8px}
+.field{margin-bottom:1rem}
+.field label{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.8px}
+.field input,.field textarea{width:100%;border:1.5px solid var(--border);border-radius:10px;padding:11px 14px;font-family:var(--font-body);font-size:14px;color:var(--text);outline:none;transition:all .2s;background:#fafbfd}
+.field input:focus,.field textarea:focus{border-color:var(--navy);background:#fff;box-shadow:0 0 0 3px rgba(26,42,74,.08)}
+.field input.error{border-color:#ef4444;background:#fef2f2}
+.field input.ok{border-color:#22c55e;background:#f0fdf4}
+.field-msg{font-size:11px;margin-top:4px;display:none}
+.field-msg.error{color:#ef4444;display:block}
+.field-msg.ok{color:#16a34a;display:block}
+.field textarea{resize:vertical;min-height:70px}
+.pay-opts{display:flex;gap:8px;margin-bottom:1rem}
+.pay-opt{flex:1;background:#fafbfd;border:1.5px solid var(--border);border-radius:10px;padding:12px;cursor:pointer;text-align:center;transition:all .2s}
+.pay-opt:hover{border-color:var(--navy)}
+.pay-opt.selected{border-color:var(--accent);background:#fff8f3}
+.pay-opt-icon{font-size:20px;display:block;margin-bottom:4px}
+.pay-opt-text{font-size:12px;font-weight:700;color:var(--text)}
+.delivery-opts{display:flex;flex-direction:column;gap:8px}
+.delivery-opt{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1.5px solid var(--border);border-radius:12px;cursor:pointer;transition:all .2s;background:#fafbfd}
+.delivery-opt:hover{border-color:var(--navy);background:#fff}
+.delivery-opt input[type="radio"]{accent-color:var(--navy);width:16px;height:16px;cursor:pointer}
+.delivery-opt.selected{border-color:var(--accent);background:#fff8f3;box-shadow:0 0 0 3px rgba(224,123,42,.1)}
+.delivery-opt-icon{font-size:22px}
+.delivery-opt-text{font-size:13px;font-weight:700}
+.delivery-addr{margin-top:8px;display:none}
+.delivery-addr.show{display:block}
+.modal-btns{display:flex;gap:10px;margin-top:1.5rem}
+.btn-cancel{flex:1;background:#f4f6fa;border:1.5px solid var(--border);border-radius:10px;padding:12px;cursor:pointer;font-family:var(--font-body);font-size:14px;font-weight:600;color:var(--muted);transition:all .2s}
+.btn-cancel:hover{background:var(--border)}
+.btn-send{flex:2;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:10px;padding:12px;cursor:pointer;font-family:var(--font-body);font-size:14px;font-weight:700;color:#fff;transition:all .25s;box-shadow:0 4px 16px rgba(224,123,42,.35)}
+.btn-send:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(224,123,42,.5)}
+
+/* SUCCESS MODAL */
+.success-wrap{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);z-index:250;align-items:center;justify-content:center;padding:1rem}
+.success-wrap.open{display:flex}
+.success-modal{background:var(--surface);border-radius:20px;padding:2.5rem 2rem;width:380px;max-width:94vw;text-align:center;box-shadow:0 32px 80px rgba(0,0,0,.3);animation:modalIn .4s cubic-bezier(.34,1.56,.64,1)}
+.success-icon{font-size:64px;display:block;margin-bottom:1rem;animation:bounceIn .6s ease}
+@keyframes bounceIn{0%{transform:scale(0)}60%{transform:scale(1.2)}100%{transform:scale(1)}}
+.success-title{font-family:var(--font-head);font-size:18px;font-weight:700;margin-bottom:.5rem;color:var(--text)}
+.success-sub{font-size:14px;color:var(--muted);line-height:1.6;margin-bottom:1.5rem}
+.success-order{background:#f8f9fc;border-radius:12px;padding:14px;text-align:left;margin-bottom:1.5rem;font-size:13px;line-height:1.8;color:var(--text)}
+.success-btn{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;border-radius:12px;padding:14px 32px;font-family:var(--font-body);font-size:15px;font-weight:700;cursor:pointer;transition:all .2s;box-shadow:0 4px 16px rgba(224,123,42,.4)}
+.success-btn:hover{transform:translateY(-2px)}
+
+/* TOAST */
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(80px);background:rgba(26,42,74,.95);backdrop-filter:blur(10px);color:#fff;padding:12px 24px;border-radius:50px;font-size:13px;font-weight:600;white-space:nowrap;z-index:300;transition:transform .35s cubic-bezier(.34,1.56,.64,1);pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+/* LIGHT THEME */
+body.light{background:#f0f2f8}
+body.light .search-input{background:rgba(0,0,0,.06);border-color:rgba(0,0,0,.1);color:var(--text)}
+body.light .search-input::placeholder{color:var(--muted)}
+body.light .filter-btn{background:rgba(0,0,0,.05);border-color:rgba(0,0,0,.1);color:var(--muted)}
+body.light .filter-btn:hover{background:rgba(0,0,0,.1);color:var(--text)}
+body.light .stat-card{background:rgba(255,255,255,.7);border-color:var(--border)}
+body.light .stat-card .stat-num{color:var(--navy)}
+body.light .stat-card .stat-label{color:var(--muted)}
+body.light .cart-toggle{background:var(--navy);border-color:var(--navy)}
+body.light .shop-title{color:var(--navy)}
+body.light .shop-title span{color:var(--muted)}
+body.light .wishlist-panel{background:rgba(255,255,255,.7);border-color:var(--border)}
+body.light .wishlist-panel h3{color:var(--navy)}
+body.light .wish-item{background:rgba(26,42,74,.08);color:var(--navy)}
+body.light .promo-banner{background:rgba(224,123,42,.08)}
+body.light .promo-text strong{color:var(--navy)}
+body.light .sort-select{background:rgba(0,0,0,.05);border-color:rgba(0,0,0,.1);color:var(--text)}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="shop-header">
+  <div class="logo-wrap">
+    <div class="logo-icon">🖨</div>
+    <div class="shop-title">Ua.3d-print<span>Магазин 3D виробів</span></div>
+  </div>
+  <div class="header-right">
+    <button class="theme-btn" onclick="toggleTheme()" id="themeBtn" title="Змінити тему">🌙</button>
+    <button class="cart-toggle" id="cartToggleBtn" onclick="toggleCart()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+      Кошик <span class="badge zero" id="badge">0</span>
+    </button>
+  </div>
+</div>
+
+<!-- CONTROLS -->
+<div class="controls">
+  <div class="top-controls">
+    <div class="search-wrap">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input class="search-input" id="searchInput" placeholder="Пошук товарів..." oninput="searchProducts(this.value)">
+    </div>
+    <select class="sort-select" onchange="sortProducts(this.value)">
+      <option value="default">За замовчуванням</option>
+      <option value="price-asc">Ціна: від дешевих</option>
+      <option value="price-desc">Ціна: від дорогих</option>
+      <option value="name">За назвою</option>
+      <option value="rating">За рейтингом</option>
+    </select>
+  </div>
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="filterCat('all',this)">Всі</button>
+    <button class="filter-btn" onclick="filterCat('побут',this)">Побут</button>
+    <button class="filter-btn" onclick="filterCat('органайзер',this)">Органайзери</button>
+    <button class="filter-btn" onclick="filterCat('декор',this)">Декор</button>
+    <button class="filter-btn" onclick="filterCat('техніка',this)">Техніка</button>
+  </div>
+</div>
+
+<!-- WISHLIST PANEL -->
+<div class="wishlist-panel" id="wishlistPanel">
+  <div class="wishlist-head">
+    <h3>❤️ Список бажань</h3>
+    <span style="font-size:12px;color:rgba(255,255,255,.5);cursor:pointer" onclick="clearWishlist()">Очистити</span>
+  </div>
+  <div class="wishlist-items" id="wishlistItems"></div>
+</div>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat-card"><div class="stat-num" id="statCount">12</div><div class="stat-label">Товарів</div></div>
+  <div class="stat-card"><div class="stat-num">PLA</div><div class="stat-label">Матеріал</div></div>
+  <div class="stat-card"><div class="stat-num">⚡</div><div class="stat-label">Швидка доставка</div></div>
+  <div class="stat-card"><div class="stat-num">🇺🇦</div><div class="stat-label">Зроблено в Україні</div></div>
+</div>
+
+<!-- GRID -->
+<div class="grid" id="productGrid"></div>
+
+<!-- PRODUCT MODAL -->
+<div class="prod-overlay" id="prodOverlay">
+  <div class="prod-modal">
+    <div class="prod-modal-img" id="pmImg">
+      <button class="pm-close" onclick="closeProdModal()">✕</button>
+      <button class="pm-wish-btn" id="pmWishBtn" onclick="toggleWishFromModal()">❤️</button>
+      <div class="pm-views" id="pmViews">👁 0</div>
+    </div>
+    <div class="prod-modal-body">
+      <div class="pm-cat" id="pmCat"></div>
+      <div class="pm-name" id="pmName"></div>
+      <div class="pm-price-wrap">
+        <div class="pm-price" id="pmPrice"></div>
+        <span class="pm-discount" id="pmDiscount"></span>
+      </div>
+      <div class="pm-desc" id="pmDesc"></div>
+      <div class="pm-specs">
+        <div class="pm-section-title">Характеристики</div>
+        <div id="pmSpecs"></div>
+      </div>
+      <div class="pm-colors">
+        <div class="pm-section-title">Колір</div>
+        <div class="color-swatches" id="pmSwatches"></div>
+        <div class="color-label">Обрано: <strong id="pmColorName">—</strong></div>
+      </div>
+
+      <div class="pm-footer">
+        <button class="pm-add-btn" id="pmAddBtn" onclick="addFromModal()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" width="16" height="16"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          Додати в кошик
+        </button>
+        <button class="pm-tg-btn" onclick="orderViaTelegram()" title="Замовити у Telegram">✈️</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- CART -->
+<div class="overlay" id="overlay" onclick="toggleCart()"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-head">
+    <h2>🛒 Кошик</h2>
+    <button class="close-btn" onclick="toggleCart()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="drawer-foot" id="cartFoot" style="display:none">
+    <div class="promo-applied" id="promoApplied"></div>
+    <div class="discount-row" id="discountRow">
+      <span>🎁 Знижка</span><span id="discountAmt"></span>
+    </div>
+    <div class="total-row">
+      <span class="total-label">До сплати:</span>
+      <span class="total-amt" id="totalAmt"></span>
+    </div>
+    <button class="checkout-btn" onclick="openOrderModal()">Оформити замовлення →</button>
+  </div>
+</div>
+
+<!-- ORDER MODAL -->
+<div class="modal-wrap" id="modalWrap">
+  <div class="modal">
+    <h3>📦 Оформлення замовлення</h3>
+    <div class="field">
+      <label>ПІБ (Прізвище, Ім'я, По батькові)</label>
+      <input type="text" id="fname" placeholder="Іваненко Іван Іванович">
+    </div>
+    <div class="field">
+      <label>Телефон</label>
+      <input type="tel" id="fphone" placeholder="+380 XX XXX XX XX" oninput="validatePhone(this)">
+      <div class="field-msg" id="phone-msg"></div>
+    </div>
+    <div class="field">
+      <label>Email (необов'язково)</label>
+      <input type="email" id="femail" placeholder="example@gmail.com" oninput="validateEmail(this)">
+      <div class="field-msg" id="email-msg"></div>
+    </div>
+    <div class="field">
+      <label>Промокод (необов'язково)</label>
+      <div style="display:flex;gap:8px">
+        <input type="text" id="promoInput" placeholder="Введи код знижки..." style="flex:1">
+        <button type="button" onclick="applyPromo()" style="background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:10px;padding:0 16px;color:#fff;font-family:var(--font-body);font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap">Застосувати</button>
+      </div>
+      <div class="field-msg" id="promo-msg"></div>
+    </div>
+    <div class="field">
+      <label>Спосіб оплати</label>
+      <div class="pay-opts">
+        <div class="pay-opt selected" id="pay-cod" onclick="selectPay(this,'cod')">
+          <span class="pay-opt-icon">💵</span>
+          <span class="pay-opt-text">Накладений платіж</span>
+        </div>
+        <div class="pay-opt" id="pay-pre" onclick="selectPay(this,'pre')">
+          <span class="pay-opt-icon">💳</span>
+          <span class="pay-opt-text">Передоплата</span>
+        </div>
+      </div>
+    </div>
+    <div class="field">
+      <label>Спосіб доставки</label>
+      <div class="delivery-opts">
+        <label class="delivery-opt" onclick="selectDelivery(this,'nova')"><input type="radio" name="delivery" value="nova"><span class="delivery-opt-icon">🚚</span><span class="delivery-opt-text">Нова Пошта</span></label>
+        <label class="delivery-opt" onclick="selectDelivery(this,'ukr')"><input type="radio" name="delivery" value="ukr"><span class="delivery-opt-icon">📮</span><span class="delivery-opt-text">Укрпошта</span></label>
+        <label class="delivery-opt" onclick="selectDelivery(this,'self')"><input type="radio" name="delivery" value="self"><span class="delivery-opt-icon">🏃</span><span class="delivery-opt-text">Самовивіз</span></label>
+      </div>
+      <div class="delivery-addr" id="deliveryAddr">
+        <div class="field" style="margin-top:10px;margin-bottom:8px"><label>Місто</label><input type="text" id="fcity" placeholder="Наприклад: Київ"></div>
+        <div class="field" style="margin-bottom:0"><label>Номер відділення</label><input type="text" id="fbranch" placeholder="Наприклад: №12"></div>
+      </div>
+    </div>
+    <div class="field">
+      <label>Коментар (необов'язково)</label>
+      <textarea id="fcomment" placeholder="Побажання, колір тощо..."></textarea>
+    </div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeOrderModal()">Скасувати</button>
+      <button class="btn-send" onclick="sendOrder()">Надіслати замовлення</button>
+    </div>
+  </div>
+</div>
+
+<!-- SUCCESS MODAL -->
+<div class="success-wrap" id="successWrap">
+  <div class="success-modal">
+    <span class="success-icon">🎉</span>
+    <div class="success-title">Замовлення прийнято!</div>
+    <div class="success-sub">Дякуємо! Ми зв'яжемося з вами найближчим часом для підтвердження.</div>
+    <div class="success-order" id="successOrder"></div>
+    <button class="success-btn" onclick="closeSuccess()">Чудово!</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// PRODUCTS
+const PRODUCTS=[
+  {id:1,name:'Тримач для телефону',price:90,icon:'📱',cat:'техніка',desc:'Зручний настільний тримач, підходить для всіх смартфонів. Надрукований з міцного PLA пластику.',specs:[['Матеріал','PLA пластик'],['Висота','12 см'],['Сумісність','Всі смартфони'],['Вага','45 г']],colors:[{name:'Чорний',hex:'#1a1a1a'},{name:'Білий',hex:'#e5e5e5'},{name:'Синій',hex:'#2563eb'},{name:'Червоний',hex:'#dc2626'}],stock:'in',stockText:'В наявності',rating:4.8,reviews:[{name:'Олег',stars:5,text:'Відмінна якість, швидка доставка!'},{name:'Марія',stars:5,text:'Купила для роботи — дуже зручно'}]},
+  {id:2,name:'Підставка для навушників',price:120,icon:'🎧',cat:'техніка',desc:'Тримає навушники акуратно на столі. Стійка основа, не ковзає.',specs:[['Матеріал','PETG пластик'],['Висота','20 см'],['Основа','10×10 см'],['Вага','80 г']],colors:[{name:'Чорний',hex:'#1a1a1a'},{name:'Білий',hex:'#e5e5e5'},{name:'Сірий',hex:'#9ca3af'}],stock:'in',stockText:'В наявності',rating:4.6,reviews:[{name:'Дмитро',stars:5,text:'Ідеально підходить для моїх Sony'}]},
+  {id:3,name:'Тримач для планшету',price:150,icon:'💻',cat:'техніка',desc:'Регульований кут нахилу, стійка конструкція. Підходить для планшетів до 13 дюймів.',specs:[['Матеріал','ABS пластик'],['Кут нахилу','15°–75°'],['Сумісність','До 13"'],['Вага','120 г']],colors:[{name:'Чорний',hex:'#1a1a1a'},{name:'Білий',hex:'#e5e5e5'},{name:'Помаранчевий',hex:'#ea580c'}],stock:'low',stockText:'Залишилось 3 шт',rating:4.7,reviews:[{name:'Іванна',stars:4,text:'Гарна якість, регулювання зручне'}]},
+  {id:4,name:'Органайзер для ручок',price:75,icon:'✏️',cat:'органайзер',desc:'Вміщує до 20 ручок та олівців. Компактний дизайн для робочого столу.',specs:[['Матеріал','PLA пластик'],['Висота','15 см'],['Діаметр','8 см'],['Місткість','До 20 шт']],colors:[{name:'Чорний',hex:'#1a1a1a'},{name:'Білий',hex:'#e5e5e5'},{name:'Зелений',hex:'#16a34a'},{name:'Рожевий',hex:'#ec4899'}],stock:'in',stockText:'В наявності',rating:4.5,reviews:[{name:'Катерина',stars:5,text:'Стоїть на столі вже 3 місяці — супер!'}]},
+  {id:5,name:'Підставка під каву',price:60,icon:'☕',cat:'побут',desc:'Захищає стіл від гарячих чашок. Жаростійкий матеріал до 80°C.',specs:[['Матеріал','PETG пластик'],['Діаметр','10 см'],['Жаростійкість','До 80°C'],['Вага','30 г']],colors:[{name:'Чорний',hex:'#1a1a1a'},{name:'Коричневий',hex:'#92400e'},{name:'Бежевий',hex:'#d4b896'}],stock:'in',stockText:'В наявності',rating:4.3,reviews:[{name:'Андрій',stars:4,text:'Гарний вигляд, міцний'}]},
+  {id:6,name:'Брелок з ініціалами',price:50,icon:'🔑',cat:'декор',desc:"Персоналізований брелок — вкажіть своє ім'я в коментарі до замовлення.",specs:[['Матеріал','PLA пластик'],['Розмір','4×3 см'],['Вага','8 г'],['Персоналізація','Так']],colors:[{name:'Чорний',hex:'#1a1a1a'},{name:'Золотий',hex:'#ca8a04'},{name:'Срібний',hex:'#9ca3af'},{name:'Синій',hex:'#2563eb'}],stock:'in',stockText:'В наявності',rating:5.0,reviews:[{name:'Юлія',stars:5,text:'Подарувала подрузі — вона в захваті!'},{name:'Роман',stars:5,text:'Швидко зробили, гарна якість'}]},
+  {id:7,name:'Ваза декоративна',price:200,icon:'🏺',cat:'декор',desc:"Геометричний дизайн, висота 15 см. Прикраса для будь-якого інтер'єру.",specs:[['Матеріал','PLA пластик'],['Висота','15 см'],['Діаметр','8 см'],['Вага','90 г']],colors:[{name:'Білий',hex:'#e5e5e5'},{name:'Чорний',hex:'#1a1a1a'},{name:'Терракота',hex:'#c2410c'},{name:'Сіро-синій',hex:'#475569'}],stock:'low',stockText:'Залишилось 2 шт',rating:4.9,reviews:[{name:'Оксана',stars:5,text:'Дуже красива, стоїть у вітальні'}]},
+  {id:8,name:'Тримач для кабелів',price:45,icon:'🔌',cat:'органайзер',desc:'Тримає 3 кабелі, кріпиться на край столу. Більше ніякого безладу.',specs:[['Матеріал','TPU гума'],['Кабелів','До 3 шт'],['Товщина столу','До 3 см'],['Вага','15 г']],colors:[{name:'Чорний',hex:'#1a1a1a'},{name:'Білий',hex:'#e5e5e5'}],stock:'in',stockText:'В наявності',rating:4.4,reviews:[{name:'Сергій',stars:4,text:'Корисна річ, тримає добре'}]},
+  {id:9,name:'Мініатюрна статуетка',price:180,icon:'🦖',cat:'декор',desc:'Динозавр або будь-яка інша фігурка на замовлення. Вкажіть бажану фігурку в коментарі.',specs:[['Матеріал','PLA пластик'],['Висота','10 см'],['Точність','0.1 мм'],['Вага','60 г']],colors:[{name:'Зелений',hex:'#16a34a'},{name:'Чорний',hex:'#1a1a1a'},{name:'Сірий',hex:'#9ca3af'},{name:'Синій',hex:'#2563eb'}],stock:'in',stockText:'В наявності',rating:4.8,reviews:[{name:'Максим',stars:5,text:'Замовив тиранозавра — виглядає шикарно!'}]},
+  {id:10,name:'Підставка для яєць',price:55,icon:'🥚',cat:'побут',desc:'На 6 яєць, стійка і легко миється. Практичний аксесуар для кухні.',specs:[['Матеріал','PETG пластик'],['Місць','6 яєць'],['Розмір','18×6 см'],['Вага','40 г']],colors:[{name:'Білий',hex:'#e5e5e5'},{name:'Жовтий',hex:'#ca8a04'},{name:'Зелений',hex:'#16a34a'}],stock:'in',stockText:'В наявності',rating:4.2,reviews:[{name:'Тетяна',stars:4,text:'Зручна, стоїть стабільно'}]},
+  {id:11,name:'Органайзер для кухні',price:130,icon:'🍴',cat:'органайзер',desc:'Відділення для ложок, виделок та ножів. Охайний порядок на кухні.',specs:[['Матеріал','PETG пластик'],['Відділень','3'],['Розмір','20×10 см'],['Вага','110 г']],colors:[{name:'Білий',hex:'#e5e5e5'},{name:'Чорний',hex:'#1a1a1a'},{name:'Бежевий',hex:'#d4b896'}],stock:'out',stockText:'Немає в наявності',rating:4.6,reviews:[{name:'Ірина',stars:5,text:'Ідеально вписався на кухні'}]},
+  {id:12,name:'Кліпса для пакетів',price:35,icon:'📎',cat:'побут',desc:'Герметично закриває пакети з їжею. Набір з 3 штук різного розміру.',specs:[['Матеріал','TPU гума'],['У наборі','3 шт'],['Розмір','S/M/L'],['Вага','12 г']],colors:[{name:'Чорний',hex:'#1a1a1a'},{name:'Червоний',hex:'#dc2626'},{name:'Синій',hex:'#2563eb'},{name:'Зелений',hex:'#16a34a'}],stock:'in',stockText:'В наявності',rating:4.1,reviews:[{name:'Надія',stars:4,text:'Зручні кліпси, тримають добре'}]}
+];
+
+const PROMOS={'PRINT10':{disc:10,label:'10% знижка'},'UA3D':{disc:15,label:'15% знижка'},'SALE20':{disc:20,label:'20% знижка'}};
+let cart={},wishlist=new Set(),currentProdId=null,selectedColor=null,currentCat='all',currentSearch='',sortMode='default',promoDiscount=0,promoLabel='',totalViews=0;
+let views={};
+
+function renderProducts(){
+  let list=[...PRODUCTS];
+  if(currentCat!=='all') list=list.filter(p=>p.cat===currentCat);
+  if(currentSearch) list=list.filter(p=>p.name.toLowerCase().includes(currentSearch.toLowerCase()));
+  if(sortMode==='price-asc') list.sort((a,b)=>a.price-b.price);
+  else if(sortMode==='price-desc') list.sort((a,b)=>b.price-a.price);
+  else if(sortMode==='name') list.sort((a,b)=>a.name.localeCompare(b.name));
+  else if(sortMode==='rating') list.sort((a,b)=>b.rating-a.rating);
+  document.getElementById('statCount').textContent=list.length;
+  const stockColors={in:'#86efac',low:'#fde047',out:'#fca5a5'};
+  document.getElementById('productGrid').innerHTML=list.map((p,i)=>`
+    <div class="card" style="animation-delay:${i*.05}s" onclick="openProduct(${p.id})">
+      <div class="card-img">
+        <span class="card-img-emoji">${p.icon}</span>
+        <span class="card-cat">${p.cat}</span>
+      </div>
+      <div class="card-body">
+        <div class="card-name">${p.name}</div>
+        <div class="card-desc">${p.desc}</div>
+        <div class="card-colors">${p.colors.slice(0,4).map(c=>`<div class="card-color-dot" style="background:${c.hex}" title="${c.name}"></div>`).join('')}</div>
+
+        <div class="card-footer">
+          <span class="card-price">${p.price} ₴</span>
+          <div class="card-actions">
+            <button class="wish-btn ${wishlist.has(p.id)?'active':''}" onclick="event.stopPropagation();toggleWish(${p.id})" title="В бажане">♥</button>
+            <div class="view-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterCat(cat,el){currentCat=cat;document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));el.classList.add('active');renderProducts()}
+function searchProducts(v){currentSearch=v;renderProducts()}
+function sortProducts(v){sortMode=v;renderProducts()}
+
+// WISHLIST
+function toggleWish(id){
+  const p=PRODUCTS.find(x=>x.id===id);
+  if(wishlist.has(id)){wishlist.delete(id);showToast('Видалено зі списку бажань')}
+  else{wishlist.add(id);showToast('❤️ '+p.name+' — додано до бажаних')}
+  renderProducts();renderWishlist();
+}
+function toggleWishFromModal(){
+  if(!currentProdId) return;
+  toggleWish(currentProdId);
+  document.getElementById('pmWishBtn').classList.toggle('active',wishlist.has(currentProdId));
+}
+function renderWishlist(){
+  const panel=document.getElementById('wishlistPanel');
+  const items=document.getElementById('wishlistItems');
+  if(!wishlist.size){panel.classList.remove('show');return}
+  panel.classList.add('show');
+  items.innerHTML=[...wishlist].map(id=>{
+    const p=PRODUCTS.find(x=>x.id===id);
+    return`<div class="wish-item" onclick="openProduct(${id})">${p.icon} ${p.name}</div>`;
+  }).join('');
+}
+function clearWishlist(){wishlist.clear();renderProducts();renderWishlist();showToast('Список бажань очищено')}
+
+// PROMO
+function applyPromo(){
+  const input=document.getElementById('promoInput');
+  const msg=document.getElementById('promo-msg');
+  if(!input) return;
+  const code=input.value.trim().toUpperCase();
+  if(PROMOS[code]){
+    promoDiscount=PROMOS[code].disc;promoLabel=PROMOS[code].label;
+    if(msg){msg.className='field-msg ok';msg.textContent='✓ '+promoLabel+' застосовано!';}
+    showToast('🎁 '+promoLabel+' застосовано!');
+    renderCart();
+  } else {
+    promoDiscount=0;promoLabel='';
+    if(msg){msg.className='field-msg error';msg.textContent='✗ Невірний промокод';}
+    renderCart();
+  }
+}
+
+// PRODUCT MODAL
+function openProduct(id){
+  const p=PRODUCTS.find(x=>x.id===id);if(!p) return;
+  currentProdId=id;selectedColor=p.colors[0].name;
+  views[id]=(views[id]||0)+1;totalViews++;
+  
+  document.getElementById('pmImg').innerHTML=`<span class="pm-icon">${p.icon}</span><button class="pm-close" onclick="closeProdModal()">✕</button><button class="pm-wish-btn ${wishlist.has(id)?'active':''}" id="pmWishBtn" onclick="toggleWishFromModal()">❤️</button><div class="pm-views">👁 ${views[id]}</div>`;
+  document.getElementById('pmCat').textContent=p.cat.toUpperCase();
+  document.getElementById('pmName').textContent=p.name;
+  document.getElementById('pmPrice').textContent=p.price+' ₴';
+  document.getElementById('pmDesc').textContent=p.desc;
+
+  document.getElementById('pmSpecs').innerHTML=`<div class="pm-specs">${p.specs.map(s=>`<div class="spec-row"><span class="spec-label">${s[0]}</span><span class="spec-val">${s[1]}</span></div>`).join('')}</div>`;
+  document.getElementById('pmSwatches').innerHTML=p.colors.map((c,i)=>`<div class="swatch ${i===0?'active':''}" style="background:${c.hex}" title="${c.name}" onclick="selectSwatch(this,'${c.name}')"></div>`).join('');
+  document.getElementById('pmColorName').textContent=p.colors[0].name;
+
+
+  const btn=document.getElementById('pmAddBtn');
+  if(cart[id]){btn.classList.add('done');btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" width="16" height="16"><path d="M20 6 9 17l-5-5"/></svg> Вже у кошику';}
+  else{btn.classList.remove('done');btn.disabled=false;btn.style.opacity='1';btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" width="16" height="16"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg> Додати в кошик';}
+  document.getElementById('prodOverlay').classList.add('open');
+  renderProducts();
+}
+function selectSwatch(el,name){document.querySelectorAll('.swatch').forEach(s=>s.classList.remove('active'));el.classList.add('active');selectedColor=name;document.getElementById('pmColorName').textContent=name}
+function closeProdModal(){document.getElementById('prodOverlay').classList.remove('open')}
+document.getElementById('prodOverlay').addEventListener('click',function(e){if(e.target===this)closeProdModal()});
+function addFromModal(){
+  const p=PRODUCTS.find(x=>x.id===currentProdId);if(!p||p.stock==='out') return;
+  if(cart[currentProdId]){cart[currentProdId].qty++}else{cart[currentProdId]={...p,qty:1,color:selectedColor}}
+  updateBadge();renderCart();
+  showToast(p.icon+' '+p.name+' ('+selectedColor+') — додано!');
+  const btn=document.getElementById('pmAddBtn');
+  btn.classList.add('done');btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" width="16" height="16"><path d="M20 6 9 17l-5-5"/></svg> Вже у кошику';
+}
+function orderViaTelegram(){
+  const p=PRODUCTS.find(x=>x.id===currentProdId);if(!p) return;
+  const msg=encodeURIComponent(`Привіт! Хочу замовити:\n${p.icon} ${p.name} (${selectedColor})\nЦіна: ${p.price} ₴`);
+  window.open('https://t.me/share/url?url=&text='+msg,'_blank');
+}
+
+// CART
+function removeFromCart(id){delete cart[id];updateBadge();renderCart()}
+function changeQty(id,d){if(!cart[id])return;cart[id].qty+=d;if(cart[id].qty<=0){removeFromCart(id);return}updateBadge();renderCart()}
+function updateBadge(){
+  const n=Object.values(cart).reduce((s,i)=>s+i.qty,0);
+  const b=document.getElementById('badge');b.textContent=n;b.classList.toggle('zero',n===0);b.classList.add('pop');setTimeout(()=>b.classList.remove('pop'),300);
+  const btn=document.getElementById('cartToggleBtn');btn.style.display=n>0?'flex':'none';
+}
+function renderCart(){
+  const items=Object.values(cart);
+  const container=document.getElementById('cartItems');const foot=document.getElementById('cartFoot');
+  if(!items.length){container.innerHTML='<div class="empty"><span class="empty-icon">🛒</span>Кошик порожній</div>';foot.style.display='none';return}
+  container.innerHTML=items.map(item=>`
+    <div class="cart-item">
+      <div class="ci-icon">${item.icon}</div>
+      <div class="ci-info">
+        <div class="ci-name">${item.name}</div>
+        <div class="ci-sub">${item.color||''}</div>
+        <div class="ci-price">${(item.price*item.qty).toLocaleString('uk-UA')} ₴</div>
+      </div>
+      <div class="qty-ctrl">
+        <button class="qty-btn" onclick="changeQty(${item.id},-1)">−</button>
+        <span class="qty-num">${item.qty}</span>
+        <button class="qty-btn" onclick="changeQty(${item.id},1)">+</button>
+      </div>
+      <button class="del-btn" onclick="removeFromCart(${item.id})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></button>
+    </div>
+  `).join('');
+  const subtotal=items.reduce((s,i)=>s+i.price*i.qty,0);
+  const discount=promoDiscount?Math.round(subtotal*promoDiscount/100):0;
+  const total=subtotal-discount;
+  const promoEl=document.getElementById('promoApplied');const discRow=document.getElementById('discountRow');
+  if(promoDiscount){
+    promoEl.textContent='🎁 '+promoLabel+' застосовано';promoEl.classList.add('show');
+    discRow.classList.add('show');document.getElementById('discountAmt').textContent='-'+discount+' ₴';
+  } else {promoEl.classList.remove('show');discRow.classList.remove('show')}
+  document.getElementById('totalAmt').textContent=total.toLocaleString('uk-UA')+' ₴';
+  foot.style.display='block';
+}
+function toggleCart(){document.getElementById('drawer').classList.toggle('open');document.getElementById('overlay').classList.toggle('open')}
+function openOrderModal(){toggleCart();document.getElementById('modalWrap').classList.add('open')}
+function closeOrderModal(){document.getElementById('modalWrap').classList.remove('open')}
+
+// ORDER FORM
+let selectedPay='cod';
+function selectPay(el,type){selectedPay=type;document.querySelectorAll('.pay-opt').forEach(o=>o.classList.remove('selected'));el.classList.add('selected')}
+function selectDelivery(el,type){document.querySelectorAll('.delivery-opt').forEach(o=>o.classList.remove('selected'));el.classList.add('selected');document.getElementById('deliveryAddr').classList.toggle('show',type!=='self')}
+function validatePhone(input){
+  const val=input.value.trim();const msg=document.getElementById('phone-msg');
+  if(!val){input.className='';msg.className='field-msg';return}
+  const ok=/^(\+380|380|0)\d{9}$/.test(val.replace(/[\s\-\(\)]/g,''));
+  input.classList.toggle('error',!ok);input.classList.toggle('ok',ok);
+  msg.className='field-msg '+(ok?'ok':'error');
+  msg.textContent=ok?'✓ Номер виглядає правильно':'✗ Введіть номер у форматі +380XXXXXXXXX';
+}
+function validateEmail(input){
+  const val=input.value.trim();const msg=document.getElementById('email-msg');
+  if(!val){input.className='';msg.className='field-msg';return}
+  const ok=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val);
+  input.classList.toggle('error',!ok);input.classList.toggle('ok',ok);
+  msg.className='field-msg '+(ok?'ok':'error');
+  msg.textContent=ok?'✓ Email виглядає правильно':'✗ Введіть правильний email';
+}
+
+function sendOrder(){
+  const name=document.getElementById('fname').value.trim();
+  const phone=document.getElementById('fphone').value.trim();
+  const email=document.getElementById('femail').value.trim();
+  const deliveryEl=document.querySelector('input[name="delivery"]:checked');
+  if(!name||!phone){alert('Заповніть ПІБ та телефон');return}
+  if(!/^(\+380|380|0)\d{9}$/.test(phone.replace(/[\s\-\(\)]/g,''))){alert('Введіть правильний номер');return}
+  if(!deliveryEl){alert('Оберіть спосіб доставки');return}
+  const deliveryMap={nova:'Нова Пошта',ukr:'Укрпошта',self:'Самовивіз'};
+  const delivery=deliveryMap[deliveryEl.value];
+  const city=document.getElementById('fcity').value.trim();
+  const branch=document.getElementById('fbranch').value.trim();
+  if(deliveryEl.value!=='self'&&(!city||!branch)){alert('Вкажіть місто та відділення');return}
+  const comment=document.getElementById('fcomment').value.trim();
+  const items=Object.values(cart);
+  const subtotal=items.reduce((s,i)=>s+i.price*i.qty,0);
+  const discount=promoDiscount?Math.round(subtotal*promoDiscount/100):0;
+  const total=subtotal-discount;
+  const payMap={cod:'Накладений платіж',pre:'Передоплата'};
+  const list=items.map(i=>`${i.name}${i.color?` (${i.color})`:''} × ${i.qty} = ${i.price*i.qty} ₴`).join('\n');
+
+  fetch('https://script.google.com/macros/s/AKfycbwy-hRCU70sOvgE2hBLALau29MZJOlYv4OwIqivNqtA2jcIy-5JHTpxj7wYjmlAoqONDQ/exec',{
+    method:'POST',body:JSON.stringify({name,phone,email:email||'—',delivery,city:city||'—',branch:branch||'—',payment:payMap[selectedPay],promo:promoLabel||'—',items:list,discount:discount?'-'+discount+' ₴':'—',total,comment:comment||'—'})
+  }).catch(()=>{});
+
+  const orderText=`👤 ${name}\n📞 ${phone}\n💳 ${payMap[selectedPay]}\n🚚 ${delivery}${city?'\n📍 '+city+', відд. '+branch:''}\n\n${list}${discount?'\n🎁 Знижка: -'+discount+' ₴':''}\n\n💰 Разом: ${total} ₴`;
+  document.getElementById('successOrder').textContent=orderText;
+  closeOrderModal();
+  document.getElementById('successWrap').classList.add('open');
+
+  cart={};promoDiscount=0;promoLabel='';updateBadge();renderCart();
+  ['fname','fphone','femail','fcomment','fcity','fbranch'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});
+  document.querySelectorAll('.delivery-opt').forEach(o=>o.classList.remove('selected'));
+  const r=document.querySelector('input[name="delivery"]:checked');if(r)r.checked=false;
+  document.getElementById('deliveryAddr').classList.remove('show');
+  document.getElementById('promoInput').value='';
+  const pm=document.getElementById('promo-msg');if(pm){pm.className='field-msg';pm.textContent='';};
+}
+
+function closeSuccess(){document.getElementById('successWrap').classList.remove('open')}
+
+// THEME
+function toggleTheme(){
+  document.body.classList.toggle('light');
+  document.getElementById('themeBtn').textContent=document.body.classList.contains('light')?'🌙':'☀️';
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+renderProducts();renderCart();
+</script>
+</body>
+</html>
